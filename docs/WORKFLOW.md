@@ -180,23 +180,39 @@ Before selecting matrices, the validator checks **the entire current inventory**
 
 Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Events: Pull Request, push to `main`, manual dispatch and invocation from the release workflow.
 
-```text
-PR / push to main / manual dispatch
-  → check out source and install pinned tools
-  → validate the catalog, oracles, scenarios and bindings
-  → validate decisions for the entire current source inventory
-  → write impact, coverage and source-review reports before enforcing preflight
-  → unresolved coverage: stop before build; maintainer requests a review with a local assistant
-  → run gate integrity tests
-  → compare against the base commit and inspect changed/deleted units
-  → validate coverage decisions for the changes
-  → select affected matrices
-  → collect evidence from Terraform, Docker, Kubernetes YAML and workflows
-  → verify evidence against current source fingerprints
-  → run positive controls and negative scenarios for selected matrices
-  → check result completeness
-  → publish the PASS / FAIL report and upload artifacts
+```mermaid
+flowchart TD
+    START["PR / main push / manual or release call<br/>checkout and pinned tools"]
+    START --> REVIEW["review: catalog and source coverage<br/>address + SHA-256; write reports"]
+    REVIEW -->|Unresolved coverage| STOP["FAIL / REVIEW_REQUIRED<br/>stop before build; runtime NOT_RUN"]
+    REVIEW -->|PASS| TESTS["npm test: gate integrity<br/>run: repeat review and select matrices"]
+    TESTS --> SELECT{"Any matrices selected?"}
+    SELECT -->|Yes| TF["Terraform fmt, init and validate<br/>terraform test with mocked providers"]
+    TF --> OCI["Build and scan linux/amd64 OCI<br/>digests, configuration, history and layers"]
+    OCI --> YAML["Render Kubernetes; load workflows<br/>record evidence and source provenance"]
+    YAML --> SCENARIOS["Verify freshness and run scenarios<br/>positive controls + negative fixtures"]
+    SCENARIOS --> GATE{"Complete and passing results?"}
+    SELECT -->|"No: skip Terraform and OCI"| GATE
+    GATE -->|PASS| GREEN["Green CI status"]
+    GATE -->|"Rule FAIL or evidence REVIEW"| RED["Failing CI status<br/>specific reason in the report"]
+    STOP --> ARTIFACTS["Upload available JSON / MD / JSONL<br/>if: always()"]
+    GREEN --> ARTIFACTS
+    RED --> ARTIFACTS
+    classDef paused fill:#fff1db,stroke:#b88200,color:#593e00
+    class STOP paused
 ```
+
+This diagram follows the matrix job. Delivery admission tests run alongside it
+in a separate job. Catalog/parser errors, failed integrity tests and evidence
+preparation errors also fail CI; the upload step retains whatever reports were
+produced. A coverage stop ends that run: a reviewed commit starts a **new** run,
+rather than resuming the failed job.
+
+The evidence path evaluates mocked Terraform configuration and a real local OCI
+image; it does not deploy AWS or Kubernetes resources. Source mutation sensitivity
+is a separate [manual workflow](#8-manual-sensitivity-checks), outside this path.
+Delivery after successful main CI is described in [Local CD](LOCAL-CD.md); the
+prepared AWS release path is described [below](#11-manual-cloud-cd-and-current-evidence-scope).
 
 An inventory, catalog or coverage error stops execution **before the oracles run**. This is a preflight failure; the report may not yet contain results for individual matrices.
 

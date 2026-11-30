@@ -16,6 +16,31 @@ and GitHub Actions through one catalog with 13 matrices and 42 scenarios.
 The catalog covers private cluster networking, registry and workload permissions,
 deployment scope, image identity, build artifact contents and the cluster baseline.
 
+## Pipeline at a glance
+
+```mermaid
+flowchart LR
+    PR["PR"] --> REVIEW["Review and selection<br/>bindings + SHA-256"]
+    REVIEW -->|PASS| TF["Mocked<br/>terraform test"]
+    TF --> OCI["OCI<br/>build and scan"]
+    OCI --> GATE["Matrix gate<br/>rules and scenarios"]
+    REVIEW -->|Coverage gap| STOP["Stop<br/>before build"]
+    GATE --> REPORT["Verdict + evidence<br/>JSON / Markdown"]
+    STOP --> REPORT
+    classDef paused fill:#fff1db,stroke:#b88200,color:#593e00
+    class STOP paused
+```
+
+This is the runtime path after affected matrices have been selected. A
+documentation-only change selects zero matrices and skips Terraform and OCI
+preparation. Kubernetes manifests and workflow settings join the collected
+evidence before the gate evaluates scenarios. Terraform uses mocked providers;
+the OCI scan reads a real local image. Deployment is a separate stage.
+
+See the [detailed workflow](docs/WORKFLOW.md#6-normal-boundary-matrix-gate) for
+selection, the coverage-review loop and failure handling. Source mutations run
+only through the separate manual sensitivity workflow.
+
 The upstream Apache 2.0 license is retained. Local changes make the API endpoint
 private explicitly, leave the account's default VPC unmanaged, pin module and
 provider versions, and add the demo delivery identities and workload.
