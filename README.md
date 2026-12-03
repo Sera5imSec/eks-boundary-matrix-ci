@@ -23,8 +23,7 @@ deployment scope, image identity, build artifact contents and the cluster baseli
 Each large node is one of the 13 boundary matrices. Each green dot is one
 positive scenario and each pink dot is one negative scenario from the
 [catalog](security/matrices/catalog.json): 42 dots in total, without individual
-scenario labels on the image. Gray links show related boundaries. These are
-configuration checks, not deployed AWS or Kubernetes observations.
+scenario labels on the image. Gray links show related boundaries.
 
 ## Pipeline at a glance
 
