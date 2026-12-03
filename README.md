@@ -16,6 +16,16 @@ and GitHub Actions through one catalog with 13 matrices and 42 scenarios.
 The catalog covers private cluster networking, registry and workload permissions,
 deployment scope, image identity, build artifact contents and the cluster baseline.
 
+## Boundary graph
+
+![EKS boundary matrix graph](docs/assets/boundary-matrix-graph.png)
+
+Each large node is one of the 13 boundary matrices. Each green dot is one
+positive scenario and each pink dot is one negative scenario from the
+[catalog](security/matrices/catalog.json): 42 dots in total, without individual
+scenario labels on the image. Gray links show related boundaries. These are
+configuration checks, not deployed AWS or Kubernetes observations.
+
 ## Pipeline at a glance
 
 ```mermaid
