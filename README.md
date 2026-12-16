@@ -1,11 +1,4 @@
-# EKS Boundary Matrix CI
 
-## Start here: [Current project workflow](docs/WORKFLOW.md)
-
-> [!IMPORTANT]
-> Read this guide to understand the workflow used in this project: source-to-matrix
-> coverage, PR review with a local assistant following `AGENTS.md`, matrix selection,
-> evidence and CI/CD. Source mutation checks run separately, on demand.
 
 This project adapts the Fully Private Cluster pattern from Amazon EKS Blueprints
 for Terraform. The source is pinned to upstream commit
