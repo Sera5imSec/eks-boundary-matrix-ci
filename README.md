@@ -4,6 +4,8 @@ A Cloud Security / DevSecOps demonstration based on the Fully Private Cluster pa
 
 The project connects Terraform, Docker/OCI, Amazon ECR, EKS/Kubernetes and GitHub Actions. Its 13 boundary matrices contain 42 scenarios for cluster access, private networking, identity, registry permissions, deployment scope and image integrity.
 
+Each boundary matrix defines an invariant: a security rule that must stay true at one trust boundary, such as "the Kubernetes API is not reachable from the public internet." Its scenarios check whether that rule still holds when infrastructure or delivery code changes.
+
 ## Boundary graph
 
 ![EKS boundary matrix graph](docs/assets/boundary-matrix-graph.png)
