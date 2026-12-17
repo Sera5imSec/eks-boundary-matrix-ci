@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: matrix-demo
   namespace: matrix-demo
+  annotations:
+    ci-smoke-test: "pull-request"
 spec:
   replicas: 1
   selector:
